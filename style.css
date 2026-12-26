@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+body{margin:0;background:#060b15;color:#eff5ff;font:15px system-ui,sans-serif;--line:#273346;--mint:#66e4d5}
+header,button,.toggle,#bar,#legend{display:flex;align-items:center}
+header{height:72px;padding:0 3%;gap:12px;font-size:21px;font-weight:650;letter-spacing:-.6px;border-bottom:1px solid var(--line);background:#0c1321}
+small,label{font-size:11px;letter-spacing:1.5px;color:#98aac1;font-weight:650}
+small{border-left:1px solid var(--line);padding-left:16px;margin-left:5px}
+button,select{color:inherit;background:#162133;border:1px solid #303e54;border-radius:9px;padding:11px 14px;font:500 14px system-ui;cursor:pointer;justify-content:center}
+button:hover,select:hover{border-color:var(--mint)}
+#reset{margin-left:auto;background:transparent}
+main{display:grid;grid-template-columns:1fr 324px;min-height:calc(100dvh - 72px)}
+section{position:relative;background:radial-gradient(ellipse at center,#102036,transparent 70%);min-height:540px}
+#space{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
+#space:active{cursor:grabbing}
+.heading{position:absolute;top:5%;left:5%;pointer-events:none;text-shadow:0 1px 6px #060b15}
+h1{font-size:44px;line-height:1.2;margin:6px 0 12px;font-weight:550}
+#legend,#hint,article{color:#acbdd2;font-size:13px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--mint)}
+i+i{background:#b398ff;margin-left:18px}
+#axes{position:absolute;bottom:26px;left:3%;width:100px;pointer-events:none}
+#bar,#hint{position:absolute;bottom:51px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#bar{gap:6px}
+#bar button{height:42px;font-size:19px}
+#bar #play{color:var(--mint);font-size:14px;min-width:153px}
+#hint{bottom:22px}
+aside{background:#0e1625;border-left:1px solid var(--line);padding:28px}
+h2{margin:0 0 26px;font-size:20px;font-weight:600}
+label{display:block}
+select,#add,input[type=range]{width:100%;margin:10px 0 0}
+select{font-size:17px}
+#add{background:transparent;color:var(--mint)}
+#extras>div,.toggle{margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+#extras button{padding:3px 10px}
+hr{border:none;border-top:1px solid var(--line);margin:23px 0}
+input{accent-color:var(--mint);cursor:pointer}
+.toggle{font-size:14px;color:#dce6f5;letter-spacing:0;font-weight:400}
+input[type=checkbox]{width:18px;height:18px}
+output{float:right;color:var(--mint);letter-spacing:0}
+#plane{margin-top:10px}
+article{line-height:1.55}
+b{color:#e1ebfa;font-size:14px}
+p{margin:7px 0}
+@media(max-width:800px){
+ main{display:block}section{height:65dvh;min-height:430px}small{display:none}header{font-size:18px;height:60px}
+ #axes{bottom:85px;width:72px}h1{font-size:30px}aside{padding:20px}#hint{font-size:12px}
+}
+#extras select{margin:0;width:80%}
+.basis{display:flex;padding:4px;background:#070e1b;border-radius:11px;margin-bottom:20px}
+.basis button{flex:1;border:none;background:transparent;color:#acbdd2;padding:8px}
+.basis [aria-pressed=true]{background:#19383f;color:var(--mint)}
+.wheel{display:grid;place-items:center;grid-template-columns:20px 78px 20px;grid-template-rows:20px 78px 20px;font-size:12px}
+.wheel span:first-child,.wheel span:last-child{grid-column:1/-1}
+.wheel strong{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle closest-side,#0b1524 65%,transparent 68%),conic-gradient(from 90deg,#f33,#f3f,#33f,#3ff,#3f3,#ff3,#f33)}
+#extras select{font-size:14px;padding:10px 5px}
+@media(max-width:800px){.wheel{transform:scale(.75);transform-origin:top left}}
+@media(min-width:801px){aside{max-height:calc(100dvh - 72px);overflow:auto}}
+#extras>div{flex-wrap:wrap}
+.coefficient{width:100%;display:flex;align-items:center;gap:6px;margin-top:9px;font-size:13px;color:#acbdd2}
+.coefficient input{min-width:0;width:65px;flex:1;background:#080f1c;border:1px solid var(--line);color:inherit;border-radius:6px;padding:7px}
+.coefficient output{margin-left:auto;min-width:48px;text-align:right}
+#weights{color:#acbdd2;font-size:13px;line-height:1.45}
