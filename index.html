@@ -12,6 +12,7 @@
 <canvas id="axes" width="200" height="200"></canvas>
 <div id="bar"><button id="play"></button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div>
 <div id="hint">Drag to rotate &nbsp; · &nbsp; Scroll or pinch to zoom</div>
+<div id="centerDot" hidden role="img" aria-label="Mean position of the full probability distribution"></div>
 </section>
 <aside>
 <h2>View controls</h2>
@@ -22,6 +23,11 @@
 <div class="basis" role="group" aria-label="Combine orbitals">
 <button id="separated" aria-pressed="true">Separated</button>
 <button id="mix" aria-pressed="false">Mix</button>
+</div>
+<div id="waveTime" hidden>
+<label>WAVEFUNCTION TIME</label>
+<div><button id="wavePlay">▶ Play</button><button id="waveReset">↺ t = 0</button></div>
+<p>Scaled cycle time · 3 s / n²</p>
 </div>
 <label for="orbital">ORBITAL &amp; COEFFICIENT</label>
 <select id="orbital"></select>

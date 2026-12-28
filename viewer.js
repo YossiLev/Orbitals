@@ -14,22 +14,32 @@ function shader(type,source){
 }
 shader(gl.VERTEX_SHADER,`
 attribute vec4 point;
+attribute vec4 shells12;
+attribute vec2 shell3;
+uniform vec2 rotations[3];
+vec2 rotatePhase(vec2 z,vec2 factor){
+ return vec2(z.x*factor.x-z.y*factor.y,z.x*factor.y+z.y*factor.x);
+}
 uniform mat3 rotation;
 uniform vec3 normal;
 uniform vec2 scale;
 uniform float offset,epsilon,size,phase;
 varying vec3 color;
 void main(){
+ vec2 psi=rotatePhase(shells12.xy,rotations[0])
+         +rotatePhase(shells12.zw,rotations[1])
+         +rotatePhase(shell3,rotations[2]);
  vec3 p=rotation*point.xyz;
  gl_Position=vec4(p.xy*scale,-p.z/200.,1.);
  float distanceToPlane=dot(normal,point.xyz)-offset;
  if(epsilon>0. ? abs(distanceToPlane)>=epsilon : distanceToPlane<=0.) gl_Position.x=2.;
+ if(dot(psi,psi)<=point.w) gl_Position.x=2.;
  gl_PointSize=size;
  color=vec3(.23,.91,.88);
  if(phase>1.5){
-   vec3 hue=fract(point.w/6.28318530718+vec3(0.,2./3.,1./3.));
+   vec3 hue=fract(atan(psi.y,psi.x)/6.28318530718+vec3(0.,2./3.,1./3.));
    color=.2+.8*clamp(abs(hue*6.-3.)-1.,0.,1.);
- }else if(phase>.5 && abs(point.w)>1.) color=vec3(.69,.49,1.);
+ }else if(phase>.5 && psi.x<0.) color=vec3(.69,.49,1.);
 }`);
 shader(gl.FRAGMENT_SHADER,`
 precision mediump float;
@@ -48,10 +58,31 @@ gl.enable(gl.BLEND);
 gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 const uniform=name=>gl.getUniformLocation(program,name);
 const u=Object.fromEntries(['rotation','normal','offset','epsilon','size','scale','phase'].map(k=>[k,uniform(k)]));
-const attr=gl.getAttribLocation(program,'point');
+const rotationsUniform=uniform('rotations[0]');
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-gl.enableVertexAttribArray(attr);
-gl.vertexAttribPointer(attr,4,gl.FLOAT,false,0,0);
+// Position, rejection threshold, and three complex shell amplitudes.
+const stride=10;
+for(const [name,length,start] of [['point',4,0],['shells12',4,4],['shell3',2,8]]){
+ const attr=gl.getAttribLocation(program,name);
+ gl.enableVertexAttribArray(attr);
+ gl.vertexAttribPointer(attr,length,gl.FLOAT,false,stride*4,start*4);
+}
+
+let elapsed=0,started=null;
+function waveTime(now){
+ return elapsed+(started===null?0:(now-started)/1000);
+}
+function pauseWave(){
+ elapsed=waveTime(performance.now())%3;
+ started=null;
+ $('wavePlay').textContent='▶ Play';
+}
+$('wavePlay').onclick=()=>{
+ if(started!==null)return pauseWave();
+ started=performance.now();
+ $('wavePlay').textContent='Ⅱ Pause';
+};
+$('waveReset').onclick=()=>{pauseWave();elapsed=0};
 
 const picker=$('orbital'),cut=$('cut'),density=$('density'),offset=$('offset');
 let complex=false;
@@ -59,6 +90,8 @@ const selections=[['2pₓ'],['2p+1']];
 function setBasis(next){
  if(picker.value)selections[+complex]=[picker.value,...extras];
  complex=next;
+ $('waveTime').hidden=!complex;
+ if(!complex)pauseWave();
  $('real').setAttribute('aria-pressed',!complex);
  $('complex').setAttribute('aria-pressed',complex);
  picker.replaceChildren();
@@ -110,6 +143,18 @@ function setMix(next){
 $('mix').onclick=()=>setMix(true);
 $('separated').onclick=()=>setMix(false);
 
+let centerAt=null;
+const marker=$('centerDot');
+function drawCenter(rotations,m,scale,w,h){
+ if(!centerAt)return;
+ const [x,y,z]=centerAt(rotations);
+ const dx=(m[0]*x+m[3]*y+m[6]*z)*scale/2;
+ const dy=-(m[1]*x+m[4]*y+m[7]*z)*scale/2;
+ // At high zoom, point toward the offscreen mean from the viewport edge.
+ const limit=Math.max(1,Math.abs(dx)/Math.max(1,w/2-24),Math.abs(dy)/Math.max(1,h/2-24));
+ marker.style.transform='translate('+(w/2+dx/limit)+'px,'+(h/2+dy/limit)+'px) rotate('+Math.atan2(dy,dx)+'rad)';
+ marker.classList.toggle('offscreen',limit>1);
+}
 function updateCloud(){
  const id=++generation;
  const keys=[picker.value,...extras];
@@ -119,6 +164,8 @@ function updateCloud(){
    out.textContent=components.length?Number((100*components[i].weight).toFixed(2))+'%':'—';
  });
  count=0;
+ centerAt=null;
+ marker.hidden=!mix||!components.length;
  if(!components.length){
    $('weights').textContent=entries.some(([,a,b])=>!Number.isFinite(a)||!Number.isFinite(b))?
      'Complete each coefficient. Use 0 for an unused part.':'Enter at least one nonzero coefficient.';
@@ -127,16 +174,18 @@ function updateCloud(){
  $('weights').textContent=mix?'|Σ cⱼ ψⱼ|² · Amplitudes interfere. Percentages show normalized |cⱼ|².':
    'Σ |cⱼ ψⱼ|² · Each orbital’s share of dots follows its normalized |cⱼ|².';
  const active=components.filter(c=>c.weight>0);
+ if(mix)centerAt=probabilityCenter(active);
  radius=[0,5,12,23][Math.max(...active.map(c=>states[c.key][0]))];
- const data=new Float32Array(4*density.value);
- const sampler=sampleCloud(components,mix,data);
+ const varying=complex&&mix&&new Set(active.map(c=>c.n)).size>1;
+ const data=new Float32Array(stride*density.value*(varying?active.length:1));
+ const sampler=sampleCloud(components,mix,data,true,complex);
  gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW);
  function drawBatch(){
    if(id!==generation)return;
    const start=performance.now();
    let batch;
    do {batch=sampler.next()}while(!batch.done && performance.now()-start<12);
-   gl.bufferSubData(gl.ARRAY_BUFFER,count*16,data.subarray(count*4,batch.value*4));
+   gl.bufferSubData(gl.ARRAY_BUFFER,count*stride*4,data.subarray(count*stride,batch.value*stride));
    count=batch.value;
    if(!batch.done)requestAnimationFrame(drawBatch);
  }
@@ -151,8 +200,8 @@ function describe(){
  const explanation=complex&&mix&&extras.length?'Hue shows the phase of the summed wavefunction. ':complex?
    'Hue shows the phase of ψ. Around the z axis, phase winds m times per turn. A negative m reverses the direction. ':
    'Colors show the sign of ψ. Both signs give positive probability. ';
- $('note').textContent=(visible?explanation:'')+
- (extras.length?'Coefficients are normalized automatically. The view shows a snapshot at t = 0.':'');
+ $('note').textContent=(mix?'The white dot marks the mean position of the full cloud. ':'')+(visible?explanation:'')+
+ (extras.length?'Coefficients are normalized automatically.':'');
 }
 function rebuild(){
  const keys=[picker.value,...extras];
@@ -252,6 +301,9 @@ function render(t){
  gl.uniform2f(u.scale,scale/w,scale/h);
  gl.uniform1f(u.size,d*Math.max(1.7,Math.min(4,Math.min(w,h)/d/300))*Math.sqrt(zoom));
  gl.uniform1f(u.phase,$('phase').checked?(complex?2:1):0);
+ const rotations=shellRotations(complex?waveTime(performance.now()):0);
+ gl.uniform2fv(rotationsUniform,rotations);
+ drawCenter(rotations,m,scale/d,w/d,h/d);
  gl.drawArrays(gl.POINTS,0,count);
  requestAnimationFrame(render);
 }

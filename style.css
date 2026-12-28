@@ -58,3 +58,9 @@ p{margin:7px 0}
 .coefficient input{min-width:0;width:65px;flex:1;background:#080f1c;border:1px solid var(--line);color:inherit;border-radius:6px;padding:7px}
 .coefficient output{margin-left:auto;min-width:48px;text-align:right}
 #weights{color:#acbdd2;font-size:13px;line-height:1.45}
+#waveTime>div{display:flex;gap:8px;margin-top:9px}
+#waveTime button{flex:1}
+#wavePlay{color:var(--mint)}
+#waveTime p{color:#acbdd2;font-size:13px;margin:7px 0 18px}
+#centerDot{position:absolute;top:-9px;left:-9px;width:18px;height:18px;border-radius:50%;background:white;border:2px solid #0b1524;box-shadow:0 0 0 1px #fff,0 0 10px #0009;pointer-events:none}
+#centerDot.offscreen:after{content:"";position:absolute;left:18px;top:1px;border:6px solid transparent;border-left:8px solid white;filter:drop-shadow(0 0 2px black)}

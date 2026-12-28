@@ -4,7 +4,7 @@ Explore hydrogen orbitals in 3D, switch between real and complex wavefunctions, 
 
 **Open [index.html](index.html) locally in a WebGL-enabled browser.** Download or clone the repository first and keep the files together. The viewer runs offline with no build step, server, or external dependencies.
 
-Each dot represents a possible outcome of a position measurement. Denser regions correspond to higher probability density. Rotation moves the camera around the cloud. The wavefunction is a snapshot at $t = 0$, and the dots do not trace electron paths or probability current.
+Each dot represents a possible outcome of a position measurement. Denser regions correspond to higher probability density. Rotation moves the camera around the cloud. The dots do not trace electron paths or probability current.
 
 ## Try an experiment
 
@@ -19,6 +19,15 @@ Each dot represents a possible outcome of a position measurement. Denser regions
 ### Find a radial node
 
 Choose **Real**, select **2s** alone, and enable **Show wavefunction sign**. Under **Cross section**, choose **z = 0**. Look down the z axis and increase **Total dots**. The gap between the two colors marks a spherical node at $r = 2a_0$, where the wavefunction changes sign.
+
+## Animate the phase
+
+In **Complex** mode, press **Play** under **Wavefunction time**. **Pause** freezes the phase and **↺ t = 0** restores the initial coefficients. Camera rotation has separate controls.
+
+Each orbital in shell $n$ gains a phase factor $e^{-i\omega_n t}$ with $\omega_n = 2\pi n^2/3$ radians per second. The display periods are 3 s, 0.75 s, and ⅓ s for shells 1, 2, and 3. This educational timing makes higher shells cycle faster. Physical hydrogen bound-state energies scale as $-1/n^2$.
+
+- **Separated** cycles each orbital’s colors independently. Its probability density stays fixed.
+- **Mix** adds the time-dependent amplitudes before calculating density. States in one shell share a phase factor and keep their shape. Try equal amounts of **1s0** and **2p0** from different shells to see the cloud shift between the two sides of the xy plane. The visible sample count fluctuates slightly as interference changes.
 
 ## Controls
 
@@ -48,6 +57,8 @@ $$
 $$
 \rho_{\mathrm{mix}}(\mathbf r) = \left|\sum_j c_j \psi_j(\mathbf r)\right|^2
 $$
+
+In **Mix**, the large white dot marks the mean position of the full probability distribution. Cross sections and dot count leave it unchanged. During playback it follows the evolving density. If you zoom past it, an arrow at the edge points toward its location.
 
 ## Development
 
